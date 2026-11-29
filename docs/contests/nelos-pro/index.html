@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self' 'sha256-4vu3sP19j7Yxdy7S/A/gYzckeDjV3ZZNgktrU/IdmCw='; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Розыгрыш 10 промокодов на Nelos Pro. Каждый промокод открывает бессрочный доступ к Pro на Android или iPhone.">
   <title>Розыгрыш 10 промокодов на Nelos Pro — MeshDraw</title>
@@ -64,8 +64,57 @@
         </dl>
         <!-- /registration-dates -->
         <!-- registration-tickets -->
-        <p class="muted">Окончательный список номеров билетов появится здесь после завершения регистрации.</p>
-        <!-- /registration-tickets -->
+        <p id="nelos-plan-status" class="muted">Окончательный список номеров билетов и план появятся здесь после публикации.</p>
+        <div id="nelos-fixed-plan" hidden>
+          <h3>План жеребьёвки</h3>
+          <p id="nelos-plan-window"></p>
+          <p>Контрольная сумма плана SHA-256<br><code id="nelos-plan-hash"></code></p>
+          <details>
+            <summary>Список зафиксированных билетов (<span id="nelos-plan-count"></span>)</summary>
+            <p id="nelos-plan-tickets"></p>
+          </details>
+          <p><a href="plan.json" download>Скачать утверждённый план (JSON)</a></p>
+        </div>
+        <script type="module">
+import { validateMultiwinnerPlan } from '../../multiwinner-v1.mjs';
+import { parsePackageText } from '../../verifier.mjs';
+
+const planStatus = document.getElementById('nelos-plan-status');
+try {
+  const response = await fetch(new URL('./plan.json', location.href), {
+    cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8_000),
+  });
+  if (response.status !== 404) {
+    if (!response.ok) throw new Error('PLAN_UNAVAILABLE');
+    const text = await response.text();
+    if (text.length > 4 * 1024 * 1024) throw new Error('PLAN_TOO_LARGE');
+    const plan = parsePackageText(text);
+    const outcome = await validateMultiwinnerPlan(plan);
+    if (plan.contest_id !== 'nelos-2026' || outcome !== 'DRAWN'
+        || (plan.archive.mode !== 'REVIEWED_PROJECTION' && location.hostname !== '127.0.0.1')) {
+      throw new Error('PLAN_SCOPE');
+    }
+    const formatter = new Intl.DateTimeFormat('ru-RU', {
+      timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+    document.getElementById('nelos-plan-window').textContent = 'Интервал Comchan — '
+      + formatter.formatRange(new Date(plan.archive.start), new Date(plan.archive.end)) + ' МСК.';
+    document.getElementById('nelos-plan-count').textContent = String(plan.tickets.length);
+    document.getElementById('nelos-plan-tickets').textContent = plan.tickets.join(' · ');
+    const hash = document.getElementById('nelos-plan-hash');
+    for (const group of plan.plan_sha256.match(/.{8}/g)) {
+      if (hash.hasChildNodes()) hash.append(document.createElement('wbr'));
+      hash.append(group);
+    }
+    planStatus.hidden = true;
+    document.getElementById('nelos-fixed-plan').hidden = false;
+  }
+} catch {
+  planStatus.textContent = 'План пока не удалось проверить. Обновите страницу позже.';
+}
+</script>
+<!-- /registration-tickets -->
       </section>
     </div>
 
