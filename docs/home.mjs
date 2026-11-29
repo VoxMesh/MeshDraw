@@ -112,7 +112,9 @@ function renderContest(contest, archived) {
     date.dateTime = contest.date;
     date.textContent = displayDate.format(new Date(`${contest.date}T00:00:00Z`));
   }
-  article.querySelector('.home-contest-meta span').textContent = phaseLabels[contest.phase];
+  const phase = article.querySelector('.home-contest-meta span');
+  phase.textContent = phaseLabels[contest.phase];
+  phase.classList.toggle('home-contest-complete', contest.phase === 'DRAWN');
   const link = article.querySelector('a');
   link.href = new URL(`./contests/${contest.public_slug}/`, import.meta.url);
   link.textContent = archived && contest.phase === 'DRAWN' ? 'Результат и проверка' : 'Страница конкурса';

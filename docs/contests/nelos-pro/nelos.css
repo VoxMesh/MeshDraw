@@ -8,7 +8,7 @@
   border-block: 1px solid var(--line);
 }
 
-.nelos-entry .status { margin: 0; }
+.nelos-entry .status { margin: 0; font-size: 1.125em; }
 .nelos-entry .muted { margin: .15rem 0 0; }
 .nelos-entry-rule { margin-top: .7rem; font-weight: 600; }
 .nelos-register {
@@ -92,6 +92,10 @@
 .nelos-proof .result-panel h2 { margin-bottom: .85rem; }
 .nelos-proof .result-panel > p { max-width: 68ch; }
 .nelos-proof .result-note { min-height: 0; }
+.nelos-proof .result-panel a,
+.nelos-page .contest-result a { color: var(--mint); }
+.nelos-proof .result-panel a:is(:hover, :focus-visible),
+.nelos-page .contest-result a:is(:hover, :focus-visible) { color: var(--surface); }
 .nelos-proof .result-link { justify-content: start; margin-top: 1.1rem; }
 .nelos-rules ol { max-width: 70ch; }
 

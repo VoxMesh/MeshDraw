@@ -67,6 +67,7 @@
   color: var(--muted);
   font-size: .9rem;
 }
+.home-contest-complete { font-size: 1.125em; font-weight: 700; }
 .home-contest-link {
   display: inline-flex;
   align-items: center;
