@@ -9,7 +9,8 @@
   <title>Розыгрыш 10 промокодов на Nelos Pro — MeshDraw</title>
   <link rel="stylesheet" href="../../style.css">
   <link rel="stylesheet" href="./nelos.css">
-  <!-- contest-result-assets -->
+  <link rel="stylesheet" href="../../multiwinner-page.css">
+  <script type="module" src="../../multiwinner-page.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -35,7 +36,7 @@
         <p class="nelos-product-links"><strong><a href="https://nelos.app/ru/" rel="noreferrer">Официальный сайт Nelos</a></strong></p>
         <div class="nelos-entry">
           <!-- registration-entry -->
-          <p class="status">Приём заявок завершён</p>
+<p class="status">Приём заявок завершён</p>
 <!-- /registration-entry -->
         </div>
       </div>
@@ -56,70 +57,36 @@
         </dl>
         <!-- /registration-dates -->
         <!-- registration-tickets -->
-        <p id="nelos-plan-status" class="muted">Окончательный список номеров билетов и план появятся здесь после публикации.</p>
-        <div id="nelos-fixed-plan" hidden>
-          <h3>План жеребьёвки</h3>
-          <p id="nelos-plan-window"></p>
-          <p>Контрольная сумма плана SHA-256<br><code id="nelos-plan-hash"></code></p>
-          <details>
-            <summary>Список зафиксированных билетов (<span id="nelos-plan-count"></span>)</summary>
-            <p id="nelos-plan-tickets"></p>
-          </details>
-          <p><a href="plan.json" download>Скачать утверждённый план (JSON)</a></p>
-        </div>
-        <script type="module">
-import { validateMultiwinnerPlan } from '../../multiwinner-v1.mjs';
-import { parsePackageText } from '../../verifier.mjs';
-
-const planStatus = document.getElementById('nelos-plan-status');
-try {
-  const response = await fetch(new URL('./plan.json', location.href), {
-    cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8_000),
-  });
-  if (response.status !== 404) {
-    if (!response.ok) throw new Error('PLAN_UNAVAILABLE');
-    const text = await response.text();
-    if (text.length > 4 * 1024 * 1024) throw new Error('PLAN_TOO_LARGE');
-    const plan = parsePackageText(text);
-    const outcome = await validateMultiwinnerPlan(plan);
-    if (plan.contest_id !== 'nelos-2026' || outcome !== 'DRAWN'
-        || (plan.archive.mode !== 'REVIEWED_PROJECTION' && location.hostname !== '127.0.0.1')) {
-      throw new Error('PLAN_SCOPE');
-    }
-    const formatter = new Intl.DateTimeFormat('ru-RU', {
-      timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
-    document.getElementById('nelos-plan-window').textContent = 'Интервал Comchan — '
-      + formatter.formatRange(new Date(plan.archive.start), new Date(plan.archive.end)) + ' МСК.';
-    document.getElementById('nelos-plan-count').textContent = String(plan.tickets.length);
-    document.getElementById('nelos-plan-tickets').textContent = plan.tickets.join(' · ');
-    const hash = document.getElementById('nelos-plan-hash');
-    for (const group of plan.plan_sha256.match(/.{8}/g)) {
-      if (hash.hasChildNodes()) hash.append(document.createElement('wbr'));
-      hash.append(group);
-    }
-    planStatus.hidden = true;
-    document.getElementById('nelos-fixed-plan').hidden = false;
-  }
-} catch {
-  planStatus.textContent = 'План пока не удалось проверить. Обновите страницу позже.';
-}
-</script>
+<p class="muted"><a href="plan.json">Список зафиксированных билетов</a></p>
 <!-- /registration-tickets -->
       </section>
     </div>
 
     <!-- contest-result -->
-    <section class="nelos-section nelos-proof" id="verification" aria-labelledby="verification-title">
-      <div class="result-panel">
-        <h2 id="verification-title">Результаты розыгрыша</h2>
-        <p>Результат ещё не опубликован.</p>
-        <p class="result-note">Перед розыгрышем MeshDraw опубликует план и список билетов. После розыгрыша здесь появятся выигравшие билеты и проверочный пакет. По нему можно будет пересчитать результат и полный порядок резерва.</p>
-        <a class="result-link" href="https://github.com/VoxMesh/MeshDraw#методика" rel="noreferrer">Как работает проверка MeshDraw</a>
+    <section id="result" class="contest-result" aria-labelledby="result-heading">
+      <h2 id="result-heading">Результаты розыгрыша</h2>
+      <p>Результат жеребьёвки</p>
+      <h3>Победители</h3><ol id="winner-tickets" class="contest-tickets"><li>0048</li><li>0004</li><li>0051</li><li>0002</li><li>0022</li><li>0028</li><li>0005</li><li>0043</li><li>0040</li><li>0006</li></ol>
+      <details><summary>Резервные билеты (42)</summary><ol class="contest-tickets"><li>0013</li><li>0018</li><li>0032</li><li>0012</li><li>0039</li><li>0049</li><li>0027</li><li>0017</li><li>0034</li><li>0030</li><li>0031</li><li>0036</li><li>0047</li><li>0044</li><li>0038</li><li>0024</li><li>0015</li><li>0019</li><li>0029</li><li>0037</li><li>0035</li><li>0010</li><li>0008</li><li>0016</li><li>0033</li><li>0025</li><li>0021</li><li>0014</li><li>0001</li><li>0052</li><li>0041</li><li>0046</li><li>0026</li><li>0009</li><li>0042</li><li>0007</li><li>0011</li><li>0050</li><li>0003</li><li>0045</li><li>0023</li><li>0020</li></ol></details>
+      <p>Проверить предложение о призе и выбрать платформу можно в боте. Откройте его с аккаунта, с которого участвовали в розыгрыше.</p>
+      <p><a href="https://t.me/MeshDrawBot?start=prize_nelos-2026" rel="noreferrer">Получить приз</a></p>
+    </section>
+    <section id="verification" class="verification" aria-labelledby="verification-heading">
+      <div class="verification-intro">
+        <h2 id="verification-heading">Проверка результата</h2>
+        <p>Браузер сверяет опубликованный итог с зафиксированным планом и данными проверочного пакета.</p>
+        <div class="downloads">
+          <p><a href="verification.json" download>Скачать пакет для проверки</a></p>
+          <p><a href="plan.json" download>Скачать план</a></p>
+        </div>
+      </div>
+      <div class="verification-action">
+        <button type="button" id="recalculate" data-plan-sha256="6f807c0cf5456c8dd4669dae784b34f70a439479e655d9cf1d5dec07d2afd622" hidden>Проверить полный порядок</button>
+        <p id="verification-status" class="verification-status" role="status" aria-atomic="true"></p>
+        <noscript><p class="muted">Для проверки в браузере нужен JavaScript. Файлы доступны для скачивания.</p></noscript>
       </div>
     </section>
-    <!-- /contest-result -->
+<!-- /contest-result -->
 
     <section class="nelos-section nelos-prize" id="prize" aria-labelledby="prize-title">
       <div class="nelos-prize-copy">
